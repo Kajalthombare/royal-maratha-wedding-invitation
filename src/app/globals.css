@@ -1,0 +1,280 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-burgundy: var(--color-burgundy);
+  --color-burgundy-deep: var(--color-burgundy-deep);
+  --color-gold: var(--color-gold);
+  --color-gold-light: var(--color-gold-light);
+  --color-ivory: var(--color-ivory);
+  --color-champagne: var(--color-champagne);
+  --color-emerald: var(--color-emerald);
+  --color-ink: var(--color-ink);
+
+  --font-display: var(--font-display), "Cormorant Garamond", Georgia, serif;
+  --font-engraved: var(--font-engraved), "Cinzel", Georgia, serif;
+  --font-marathi: var(--font-marathi), "Noto Serif Devanagari", serif;
+  --font-marathi-calligraphy: var(--font-marathi-calligraphy), "Tiro Devanagari Marathi", "Noto Serif Devanagari", serif;
+  --font-sans: var(--font-sans), "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    overflow-x: clip;
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    overflow-x: clip;
+    min-height: 100dvh;
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+  }
+}
+
+/* Fluid editorial scale keeping max <= 2.5x min per WCAG 1.4.4 Resize Text */
+.fluid-hero-title {
+  font-size: clamp(2.15rem, 1.25rem + 3.5vw, 5.15rem);
+  line-height: 1.05;
+}
+
+.fluid-section-title {
+  font-size: clamp(1.75rem, 1.15rem + 2.2vw, 3.5rem);
+  line-height: 1.14;
+}
+
+.fluid-marathi-verse {
+  font-size: clamp(1.125rem, 0.96rem + 0.72vw, 1.68rem);
+  line-height: 1.85;
+}
+
+/* Subtle cotton handmade rag texture over ivory sections */
+.cotton-paper-surface {
+  background-color: var(--color-ivory);
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(185, 151, 91, 0.065) 0%, transparent 55%),
+    radial-gradient(circle at 80% 75%, rgba(101, 13, 36, 0.04) 0%, transparent 55%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(43, 23, 27, 0.012) 0px,
+      rgba(43, 23, 27, 0.012) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+}
+
+/* Maratha Mehrab cusped arch clip path matching the MehrabArchFrame SVG geometry */
+.maratha-arch-clip {
+  clip-path: polygon(
+    2.2% 98.2%,
+    2.2% 27%,
+    3.9% 21.3%,
+    8.3% 17%,
+    15.5% 14.8%,
+    21.6% 12.6%,
+    27.2% 9.1%,
+    32.8% 6.1%,
+    40% 3%,
+    46.1% 2.2%,
+    50% 1.3%,
+    53.9% 2.2%,
+    60% 3%,
+    67.2% 6.1%,
+    72.8% 9.1%,
+    78.4% 12.6%,
+    84.5% 14.8%,
+    91.7% 17%,
+    96.1% 21.3%,
+    97.8% 27%,
+    97.8% 98.2%
+  );
+}
+
+/* 3D Envelope perspective utilities */
+.envelope-stage-3d {
+  perspective: 1650px;
+}
+
+.envelope-flap-3d {
+  transform-style: preserve-3d;
+  transform-origin: top center;
+}
+
+.envelope-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.envelope-face-back {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateX(180deg);
+}
+
+/* Opt-in ambient glow & Ken Burns motion only when user has no reduced-motion preference */
+@keyframes ken-burns-slow {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.06) translate3d(0, -1%, 0);
+  }
+}
+
+@keyframes samai-flame-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.88;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes petal-drift {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(8px, -10px, 0) rotate(8deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+@keyframes scroll-parallax-photo {
+  from {
+    transform: translateY(-6%) scale(1.12);
+  }
+  to {
+    transform: translateY(6%) scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-ken-burns {
+    animation: ken-burns-slow 24s ease-in-out infinite alternate;
+  }
+
+  .animate-samai-glow {
+    animation: samai-flame-pulse 3.4s ease-in-out infinite;
+  }
+
+  .animate-petal-float {
+    animation: petal-drift 7.5s ease-in-out infinite;
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .hero-parallax-wrapper {
+      view-timeline: --hero-parallax;
+    }
+
+    .hero-parallax-media {
+      animation: scroll-parallax-photo linear both;
+      animation-timeline: --hero-parallax;
+      animation-range: entry 0% exit 100%;
+    }
+  }
+}
+
+/* Native accessible <dialog> Lightbox rules */
+dialog.royal-lightbox {
+  margin: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  max-width: min(94vw, 1080px);
+  max-height: 92dvh;
+  overflow: visible;
+  color: var(--color-ivory);
+}
+
+dialog.royal-lightbox[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+dialog.royal-lightbox:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.royal-lightbox::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(24, 5, 10, 0.9);
+  backdrop-filter: blur(8px);
+}
+
+/* Native CSS Scroll-Snap swipeable gallery track */
+.gallery-carousel-track {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  touch-action: manipulation;
+  scrollbar-width: none;
+}
+
+.gallery-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-carousel-track {
+    scroll-behavior: smooth;
+  }
+}
+
+.gallery-carousel-slide {
+  flex: 0 0 84%;
+  scroll-snap-align: center;
+}
+
+@media (min-width: 480px) {
+  .gallery-carousel-slide {
+    flex: 0 0 76%;
+  }
+}
+
+/* Post-interaction form validation per modern-web-guidance */
+.rsvp-input:is(:user-invalid, .user-invalid-fallback) {
+  border-color: #9f1239;
+  background-color: rgba(159, 18, 57, 0.05);
+}
+
+.rsvp-error-msg {
+  display: none;
+}
+
+.rsvp-field:has(.rsvp-input:is(:user-invalid, .user-invalid-fallback)) .rsvp-error-msg,
+.rsvp-input:is(:user-invalid, .user-invalid-fallback) + .rsvp-error-msg {
+  display: flex;
+}
+
+.rsvp-input:is(:user-valid, .user-valid-fallback) {
+  border-color: var(--color-emerald);
+}
+
+/* Accessible visually hidden region */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
