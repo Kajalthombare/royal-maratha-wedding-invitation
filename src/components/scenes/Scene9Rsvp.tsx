@@ -130,7 +130,7 @@ export function Scene9Rsvp() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-20 mix-blend-multiply"
         style={{
-          backgroundImage: `url(${weddingConfig.scenes.envelope.velvetTexture})`,
+          backgroundImage: `url(${weddingConfig.theme.velvetTexture})`,
           backgroundSize: '420px',
         }}
       />

@@ -78,6 +78,7 @@ export interface WeddingConfig {
     champagne: string;
     emerald: string;
     ink: string;
+    velvetTexture: string;
   };
   monogram: {
     initials: [string, string];
@@ -113,22 +114,30 @@ export interface WeddingConfig {
     dateDisplay: BilingualText;
     ceremonyWindowDisplay: BilingualText;
     muhuratDisplay: BilingualText;
+    muhuratInvitationLine: string;
   };
   openingMarathiLines: {
     invocation: string;
+    subheading: string;
     stanza: string[];
     coupleLine: string;
+    connectorWord: string;
     invitationLine: string[];
   };
   scenes: {
     envelope: {
-      backdropImage: string;
-      backdropMobileImage: string;
-      velvetTexture: string;
+      closedImage: string;
+      openingVideo: string;
+      closedAlt: BilingualText;
       awaitingText: BilingualText;
       tapPrompt: BilingualText;
       skipLabel: BilingualText;
       reducedMotionEnter: BilingualText;
+    };
+    invitation: {
+      paperImage: string;
+      paperAlt: BilingualText;
+      continuePrompt: BilingualText;
     };
     blessings: {
       ganpatiImage: string;
@@ -206,6 +215,7 @@ export const weddingConfig: WeddingConfig = {
     champagne: '#E8D8B8',
     emerald: '#234C3C',
     ink: '#2B171B',
+    velvetTexture: '/assets/wedding/velvet-texture.webp',
   },
   monogram: {
     initials: ['S', 'A'],
@@ -271,15 +281,18 @@ export const weddingConfig: WeddingConfig = {
       en: 'Goraj / Shubh Muhurat • 12:35 PM IST',
       mr: 'शुभ मुहूर्त • दुपारी १२:३५ वाजता',
     },
+    muhuratInvitationLine: 'शुभमुहूर्त : दुपारी १२ वाजून ३५ मिनिटांनी',
   },
   openingMarathiLines: {
     invocation: '॥ श्री गणेशाय नमः ॥',
+    subheading: 'सप्रेम निमंत्रण',
     stanza: [
       'दोन जीवांची सुंदर साथ,',
       'दोन कुटुंबांचे प्रेमळ नाते,',
       'आणि एका नव्या प्रवासाची सुरुवात...',
     ],
     coupleLine: 'सानिका आणि अथर्व',
+    connectorWord: 'आणि',
     invitationLine: [
       'यांच्या शुभविवाह सोहळ्यास',
       'आपणांस सस्नेह निमंत्रण.',
@@ -287,16 +300,19 @@ export const weddingConfig: WeddingConfig = {
   },
   scenes: {
     envelope: {
-      backdropImage: '/assets/wedding/envelope-backdrop.webp',
-      backdropMobileImage: '/assets/wedding/envelope-backdrop-mobile.webp',
-      velvetTexture: '/assets/wedding/velvet-texture.webp',
+      closedImage: '/assets/wedding/royal-envelope.webp',
+      openingVideo: '/assets/wedding/royal-envelope-opening.mp4',
+      closedAlt: {
+        en: 'Closed burgundy velvet wedding envelope with antique gold corner embroidery and an embossed S & A wax seal resting on cream silk with glowing brass diyas, burgundy roses, and jasmine buds',
+        mr: 'हस्तिदंती रेशमी वस्त्रावर फुले व दिव्यांसह ठेवलेला गडद मरून मखमली लिफाफा आणि त्यावरील सोनेरी एस आणि ए राजमुद्रा',
+      },
       awaitingText: {
         en: 'A beautiful beginning awaits...',
         mr: 'एका सुंदर सुरुवातीची प्रतीक्षा...',
       },
       tapPrompt: {
-        en: 'Tap to open your invitation',
-        mr: 'निमंत्रण उघडण्यासाठी राजमुद्रेवर स्पर्श करा',
+        en: 'Touch the seal to open',
+        mr: 'उघडण्यासाठी राजमुद्रेवर स्पर्श करा',
       },
       skipLabel: {
         en: 'Skip',
@@ -307,11 +323,22 @@ export const weddingConfig: WeddingConfig = {
         mr: 'निमंत्रण पाहा',
       },
     },
+    invitation: {
+      paperImage: '/assets/wedding/royal-invitation-paper.webp',
+      paperAlt: {
+        en: 'Handcrafted royal ivory cotton wedding invitation parchment framed by an antique gold twin-peacock floral arch, pink lotus flowers, jasmine blossoms, and burgundy roses',
+        mr: 'सुवर्ण मयूर कमान, कमळ, मोगरा आणि मरून गुलाबांनी नटलेली पारंपरिक राजेशाही निमंत्रण पत्रिका',
+      },
+      continuePrompt: {
+        en: 'Scroll for Divine Blessings',
+        mr: 'पुढे पहा • श्री गणेश वंदना',
+      },
+    },
     blessings: {
-      ganpatiImage: '/assets/wedding/ganpati-artwork.webp',
+      ganpatiImage: '/assets/wedding/royal-ganpati.webp',
       ganpatiAlt: {
-        en: 'Traditional Maratha fine-art illustration of Lord Ganesha seated on a lotus',
-        mr: 'कमळावर विराजमान श्री गणेशाचे पारंपरिक मराठा शैलीतील चित्र',
+        en: 'Lord Ganpati seated on a blooming pink lotus inside a carved wooden royal Maratha wada shrine adorned with fresh white jasmine garlands, brass samai lamps, and urli lotus bowls',
+        mr: 'कोरीव लाकडी मराठा वाड्याच्या मंदिरात मोगऱ्याच्या हारांनी आणि प्रज्वलित समयांनी सजलेल्या मखरात कमळावर विराजमान श्री गणपती बाप्पा',
       },
       invocation: '॥ श्री गणेशाय नमः ॥',
       shlokaLines: [

@@ -1,9 +1,13 @@
-export type AssetStatus = 'generated' | 'temporary-editorial-fallback' | 'synthesized-original';
+export type AssetStatus =
+  | 'client-supplied'
+  | 'generated'
+  | 'temporary-editorial-fallback'
+  | 'synthesized-original';
 
 export interface AssetEntry {
   id: string;
   path: string;
-  type: 'image/webp' | 'audio/mp4';
+  type: 'image/webp' | 'video/mp4' | 'audio/mp4';
   status: AssetStatus;
   scene: string;
   aspect?: string;
@@ -16,56 +20,73 @@ export interface AssetEntry {
 
 export const assetManifest: AssetEntry[] = [
   {
-    id: 'envelope-backdrop',
-    path: '/assets/wedding/envelope-backdrop.webp',
+    id: 'royal-envelope',
+    path: '/assets/wedding/royal-envelope.webp',
     type: 'image/webp',
-    status: 'generated',
-    scene: 'Scene 1 — Envelope Opening (Desktop)',
-    aspect: '16:9',
-    width: 1344,
-    height: 756,
-    sizeKB: 67.2,
-    source: 'Original generated editorial flat-lay',
-    description: 'Ivory silk flat-lay framed by burgundy rose petals, white jasmine, and brass candlelight.',
+    status: 'client-supplied',
+    scene: 'Scene 1 — Closed Royal Envelope',
+    aspect: '9:16',
+    width: 576,
+    height: 1024,
+    sizeKB: 146.4,
+    source: 'Client-supplied photorealistic vertical flat-lay artwork',
+    description:
+      'Closed burgundy velvet square wedding envelope with antique gold corner embroidery and embossed S & A wax seal resting on cream silk with brass diyas, burgundy roses, and jasmine buds.',
   },
   {
-    id: 'envelope-backdrop-mobile',
-    path: '/assets/wedding/envelope-backdrop-mobile.webp',
-    type: 'image/webp',
-    status: 'temporary-editorial-fallback',
-    scene: 'Scene 1 — Envelope Opening (Mobile)',
+    id: 'royal-envelope-opening',
+    path: '/assets/wedding/royal-envelope-opening.mp4',
+    type: 'video/mp4',
+    status: 'client-supplied',
+    scene: 'Scene 1 — Envelope Opening Sequence (8s)',
     aspect: '9:16',
-    width: 900,
-    height: 1600,
-    sizeKB: 63.3,
-    source: 'Portrait vertical flat-lay derived from envelope-backdrop.webp',
-    description: 'Vertical ivory silk flat-lay framing glowing brass diyas, rose petals, and white mogra jasmine in all four corners.',
+    width: 720,
+    height: 1280,
+    sizeKB: 5296.3,
+    source: 'Client-supplied 8.04s H.264/AAC photorealistic opening film',
+    description:
+      'Seamless 8-second motion sequence unsealing the S & A wax emblem, lifting the damask-lined velvet flap, and revealing the empty gold-bordered ivory invitation card.',
+  },
+  {
+    id: 'royal-invitation-paper',
+    path: '/assets/wedding/royal-invitation-paper.webp',
+    type: 'image/webp',
+    status: 'client-supplied',
+    scene: 'Scene 1b — Royal Marathi Invitation Reveal',
+    aspect: '9:16',
+    width: 576,
+    height: 1024,
+    sizeKB: 166.5,
+    source: 'Client-supplied vertical cotton paper invitation artwork',
+    description:
+      'Cream cotton parchment framed by an antique gold geometric border, twin-peacock floral arch, pink lotus blossoms, white jasmine strands, and burgundy roses.',
+  },
+  {
+    id: 'royal-ganpati',
+    path: '/assets/wedding/royal-ganpati.webp',
+    type: 'image/webp',
+    status: 'client-supplied',
+    scene: 'Scene 2 — Divine Ganpati Blessings',
+    aspect: '9:16',
+    width: 576,
+    height: 1024,
+    sizeKB: 190.9,
+    source: 'Client-supplied royal Maratha wada shrine composition',
+    description:
+      'Lord Ganpati seated on a pink lotus beneath carved teakwood jali arches adorned with mogra jasmine garlands, glowing brass samai lamps, and bronze lotus urli bowls.',
   },
   {
     id: 'velvet-texture',
     path: '/assets/wedding/velvet-texture.webp',
     type: 'image/webp',
     status: 'generated',
-    scene: 'Scene 1 — Envelope Texture',
+    scene: 'Scene 5 & Scene 9 — Background Velvet Texture',
     aspect: '1:1',
     width: 1024,
     height: 1024,
     sizeKB: 157.7,
     source: 'Original generated textile macro',
-    description: 'Deep royal burgundy crushed silk velvet weave for the 3D envelope shell.',
-  },
-  {
-    id: 'ganpati-artwork',
-    path: '/assets/wedding/ganpati-artwork.webp',
-    type: 'image/webp',
-    status: 'generated',
-    scene: 'Scene 2 — Divine Blessings',
-    aspect: '3:4',
-    width: 840,
-    height: 1120,
-    sizeKB: 136.6,
-    source: 'Original generated fine-art miniature illustration (edge-trimmed to parchment)',
-    description: 'Classical hand-painted Maratha miniature illustration of Lord Ganesha on a lotus.',
+    description: 'Deep royal burgundy crushed silk velvet weave for editorial section backdrops.',
   },
   {
     id: 'couple-hero',

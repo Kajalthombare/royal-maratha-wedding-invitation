@@ -96,25 +96,9 @@
   );
 }
 
-/* 3D Envelope perspective utilities */
-.envelope-stage-3d {
-  perspective: 1650px;
-}
-
-.envelope-flap-3d {
-  transform-style: preserve-3d;
-  transform-origin: top center;
-}
-
-.envelope-face {
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-
-.envelope-face-back {
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  transform: rotateX(180deg);
+/* Responsive container query context for exact 9:16 portrait stage framing */
+.portrait-stage-container {
+  container-type: inline-size;
 }
 
 /* Opt-in ambient glow & Ken Burns motion only when user has no reduced-motion preference */
@@ -124,6 +108,37 @@
   }
   100% {
     transform: scale(1.06) translate3d(0, -1%, 0);
+  }
+}
+
+@keyframes wada-camera-drift {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.035);
+  }
+}
+
+@keyframes seal-aura-pulse {
+  0%, 100% {
+    transform: scale(0.98);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 0.85;
+  }
+}
+
+@keyframes diya-warm-shimmer {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.05);
   }
 }
 
@@ -162,6 +177,18 @@
 @media (prefers-reduced-motion: no-preference) {
   .animate-ken-burns {
     animation: ken-burns-slow 24s ease-in-out infinite alternate;
+  }
+
+  .animate-wada-camera {
+    animation: wada-camera-drift 26s ease-in-out infinite alternate;
+  }
+
+  .animate-seal-glow {
+    animation: seal-aura-pulse 3.2s ease-in-out infinite;
+  }
+
+  .animate-diya-shimmer {
+    animation: diya-warm-shimmer 3.6s ease-in-out infinite;
   }
 
   .animate-samai-glow {

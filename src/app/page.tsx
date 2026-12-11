@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useCallback, useState } from 'react';
-import { AmbientParticles } from '@/components/AmbientParticles';
 import { FloatingControls } from '@/components/FloatingControls';
 import { Scene1Envelope } from '@/components/scenes/Scene1Envelope';
+import { Scene1bMarathiInvitation } from '@/components/scenes/Scene1bMarathiInvitation';
 import { Scene2Blessings } from '@/components/scenes/Scene2Blessings';
 import { Scene3HeroCouple } from '@/components/scenes/Scene3HeroCouple';
 import { Scene4MeetCouple } from '@/components/scenes/Scene4MeetCouple';
@@ -14,10 +14,14 @@ import { Scene8Venue } from '@/components/scenes/Scene8Venue';
 import { Scene9Rsvp } from '@/components/scenes/Scene9Rsvp';
 import { Scene10Closing } from '@/components/scenes/Scene10Closing';
 
-type EnvelopeStage = 'sealed' | 'revealing' | 'opened';
+type EnvelopeStage = 'sealed' | 'playing' | 'revealing' | 'opened';
 
 export default function HomePage() {
   const [envelopeStage, setEnvelopeStage] = useState<EnvelopeStage>('sealed');
+
+  const handlePlaybackStart = useCallback(() => {
+    setEnvelopeStage('playing');
+  }, []);
 
   const handleRevealStart = useCallback(() => {
     setEnvelopeStage('revealing');
@@ -34,19 +38,21 @@ export default function HomePage() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
-  const showInvitationMain = envelopeStage !== 'sealed';
+  const showInvitationMain = envelopeStage === 'revealing' || envelopeStage === 'opened';
   const showEnvelopeOverlay = envelopeStage !== 'opened';
+  const hideControls = envelopeStage === 'playing' || envelopeStage === 'revealing';
 
   return (
     <div className="relative min-h-[100dvh] bg-[var(--color-ivory)] text-[var(--color-ink)]">
-      <AmbientParticles active />
       <FloatingControls
         isEnvelopeOpen={envelopeStage === 'opened'}
+        hideControls={hideControls}
         onReplayEnvelope={handleReplayEnvelope}
       />
 
       {showEnvelopeOverlay && (
         <Scene1Envelope
+          onPlaybackStart={handlePlaybackStart}
           onRevealStart={handleRevealStart}
           onOpenComplete={handleOpenComplete}
         />
@@ -54,6 +60,7 @@ export default function HomePage() {
 
       {showInvitationMain && (
         <main>
+          <Scene1bMarathiInvitation />
           <Scene2Blessings />
           <Scene3HeroCouple />
           <Scene4MeetCouple />
