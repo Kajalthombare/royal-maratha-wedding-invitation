@@ -1,19 +1,46 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { weddingConfig } from '@/config/wedding.config';
 import { useLanguage } from '@/lib/i18n';
 import { PaithaniDivider } from '@/components/Ornaments';
 
 type EnvelopePhase = 'sealed' | 'unsealing' | 'flap-open' | 'card-rising' | 'exiting';
 
-export function Scene1Envelope({ onOpenComplete }: { onOpenComplete: () => void }) {
+// Smooth luxury stationery flap clip-path (curved Maratha tongue)
+const CURVED_FLAP_CLIP =
+  'polygon(0% 0%, 100% 0%, 100% 34%, 84% 58%, 67% 80%, 56% 94%, 50% 99%, 44% 94%, 33% 80%, 16% 58%, 0% 34%)';
+
+export function Scene1Envelope({
+  onRevealStart,
+  onOpenComplete,
+}: {
+  onRevealStart?: () => void;
+  onOpenComplete: () => void;
+}) {
   const { lang, t } = useLanguage();
   const prefersReduced = useReducedMotion();
   const [phase, setPhase] = useState<EnvelopePhase>('sealed');
   const [reducedPreviewReady, setReducedPreviewReady] = useState(false);
+  const timersRef = useRef<number[]>([]);
+
+  const clearAllTimers = useCallback(() => {
+    for (const id of timersRef.current) {
+      window.clearTimeout(id);
+    }
+    timersRef.current = [];
+  }, []);
+
+  useEffect(() => clearAllTimers, [clearAllTimers]);
+
+  const finishOpening = useCallback(() => {
+    clearAllTimers();
+    onRevealStart?.();
+    setPhase('exiting');
+    timersRef.current.push(window.setTimeout(() => onOpenComplete(), 520));
+  }, [clearAllTimers, onOpenComplete, onRevealStart]);
 
   const handleWaxTap = () => {
     if (phase !== 'sealed') return;
@@ -25,22 +52,29 @@ export function Scene1Envelope({ onOpenComplete }: { onOpenComplete: () => void 
     }
 
     setPhase('unsealing');
-    window.setTimeout(() => setPhase('flap-open'), 380);
-    window.setTimeout(() => setPhase('card-rising'), 1120);
-    window.setTimeout(() => setPhase('exiting'), 2650);
-    window.setTimeout(() => onOpenComplete(), 3250);
+    timersRef.current.push(window.setTimeout(() => setPhase('flap-open'), 360));
+    timersRef.current.push(window.setTimeout(() => setPhase('card-rising'), 1080));
+    timersRef.current.push(
+      window.setTimeout(() => {
+        onRevealStart?.();
+        setPhase('exiting');
+      }, 2950),
+    );
+    timersRef.current.push(window.setTimeout(() => onOpenComplete(), 3480));
   };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && phase === 'sealed') {
+      if (e.key === 'Escape' && phase !== 'exiting') {
+        clearAllTimers();
         onOpenComplete();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onOpenComplete, phase]);
+  }, [clearAllTimers, onOpenComplete, phase]);
 
+  const isOpening = phase !== 'sealed';
   const isFlapOpen = phase === 'flap-open' || phase === 'card-rising' || phase === 'exiting';
   const isCardRising = phase === 'card-rising' || phase === 'exiting';
   const isExiting = phase === 'exiting';
@@ -50,45 +84,63 @@ export function Scene1Envelope({ onOpenComplete }: { onOpenComplete: () => void 
       id="scene-envelope"
       aria-label={lang === 'mr' ? 'निमंत्रण पत्रिका लिफाफा' : 'Wedding Invitation Envelope'}
       initial={false}
-      animate={{ opacity: isExiting ? 0 : 1 }}
-      transition={{ duration: 0.6, ease: 'easeInOut' }}
-      className="relative flex min-h-[100dvh] w-full flex-col items-center justify-between overflow-hidden px-4 pb-8 pt-16 sm:px-8 sm:pb-10 sm:pt-20"
+      animate={{
+        opacity: isExiting ? 0 : 1,
+        y: isExiting && !prefersReduced ? -18 : 0,
+      }}
+      transition={{ duration: 0.52, ease: 'easeInOut' }}
+      className="fixed inset-0 z-30 flex min-h-[100dvh] w-full flex-col items-center justify-between overflow-hidden px-4 pb-8 pt-14 sm:px-8 sm:pb-10 sm:pt-16"
     >
-      {/* Photorealistic Ivory Silk Flat-Lay Backdrop with Rose Petals, Jasmine & Candlelight (LCP hero) */}
+      {/* Responsive Ivory Silk Backdrop: vertical flat-lay on mobile, 16:9 on desktop */}
       <div className="pointer-events-none absolute inset-0 z-0">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={weddingConfig.scenes.envelope.backdropImage}
-          alt=""
-          fetchPriority="high"
-          width={1344}
-          height={756}
-          className="h-full w-full object-cover object-center"
-        />
+        <picture>
+          <source
+            media="(max-width: 767px)"
+            srcSet={weddingConfig.scenes.envelope.backdropMobileImage}
+          />
+          <img
+            src={weddingConfig.scenes.envelope.backdropImage}
+            alt=""
+            fetchPriority="high"
+            width={1344}
+            height={756}
+            className="h-full w-full object-cover object-center"
+          />
+        </picture>
         <div
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(circle at center, rgba(250, 245, 233, 0.14) 0%, rgba(43, 23, 27, 0.24) 100%)',
+              'radial-gradient(circle at center, rgba(250, 245, 233, 0.08) 0%, rgba(43, 23, 27, 0.22) 100%)',
           }}
         />
       </div>
 
-      {/* Top Editorial Invitation Cue */}
-      <header className="relative z-10 mt-2 flex flex-col items-center text-center">
-        <p className="font-engraved text-[10px] tracking-[0.28em] uppercase text-[var(--color-burgundy)] sm:text-xs">
+      {/* Top Editorial Invitation Cue — fades cleanly as opening starts */}
+      <header
+        className="relative z-10 mt-4 flex flex-col items-center text-center transition-all duration-500 sm:mt-2"
+        style={{
+          opacity: isOpening ? 0 : 1,
+          transform: isOpening ? 'translateY(-10px)' : 'translateY(0)',
+        }}
+      >
+        <p className="font-engraved text-[10px] tracking-[0.32em] uppercase text-[var(--color-burgundy)] drop-shadow-[0_1px_6px_rgba(250,245,233,0.95)] sm:text-xs">
           {weddingConfig.demo.brandName}
         </p>
-        <h1 className="mt-2 font-display text-2xl italic tracking-wide text-[var(--color-ink)] drop-shadow-[0_1px_8px_rgba(250,245,233,0.9)] sm:text-4xl">
+        <h1 className="mt-1.5 font-display text-[26px] italic tracking-wide text-[var(--color-ink)] drop-shadow-[0_1px_10px_rgba(250,245,233,0.95)] sm:text-4xl">
           {t(weddingConfig.scenes.envelope.awaitingText)}
         </h1>
       </header>
 
-      {/* Centerpiece: 3D Physical Burgundy Velvet Envelope + Sliding Ivory Cotton Card */}
-      <div className="relative z-20 my-4 flex w-full max-w-[440px] flex-col items-center justify-center sm:max-w-[500px]">
+      {/* Centerpiece: Handcrafted Royal Velvet Envelope + Sliding Ivory Cotton Card */}
+      <div className="relative z-20 my-2 flex w-full max-w-[336px] flex-col items-center justify-center sm:max-w-[460px] lg:max-w-[500px]">
         {prefersReduced && reducedPreviewReady ? (
           /* Reduced-motion calm static card reveal */
-          <div className="cotton-paper-surface w-full rounded-xl border-2 border-[var(--color-gold)]/80 p-6 text-center shadow-2xl sm:p-8">
+          <div className="cotton-paper-surface relative w-full rounded-xl border-2 border-[var(--color-gold)]/90 p-6 text-center shadow-2xl sm:p-8">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-2 rounded-lg border border-[var(--color-gold)]/45"
+            />
             <p className="font-marathi text-sm font-medium text-[var(--color-burgundy)]">
               {weddingConfig.openingMarathiLines.invocation}
             </p>
@@ -117,143 +169,191 @@ export function Scene1Envelope({ onOpenComplete }: { onOpenComplete: () => void 
             </button>
           </div>
         ) : (
-          <div className="envelope-stage-3d relative w-full aspect-[4/2.72]">
-            {/* Ambient physical cast shadow on the ivory silk table */}
+          <div
+            className="envelope-stage-3d relative w-full aspect-[4/2.65] transition-transform duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{
+              transform: isCardRising ? 'translateY(36%) scale(0.92)' : 'translateY(0%) scale(1)',
+            }}
+          >
+            {/* Soft contact shadow on ivory raw silk surface */}
             <div
               aria-hidden="true"
-              className="absolute -bottom-5 left-[5%] right-[5%] h-10 rounded-[50%] bg-[#22060e]/45 blur-xl transition-transform duration-700"
+              className="absolute -bottom-5 left-[4%] right-[4%] h-10 rounded-[50%] bg-[#22060e]/45 blur-xl transition-all duration-700"
               style={{
-                transform: isCardRising ? 'scale(1.04) translateY(4px)' : 'scale(1)',
+                opacity: isCardRising ? 0.55 : 0.85,
               }}
             />
 
-            {/* Envelope Back Cavity (Velvet Shell) */}
+            {/* Envelope Back Cavity (Luxury Velvet Shell) */}
             <div
-              className="relative h-full w-full rounded-md border border-[var(--color-gold)]/45 shadow-[0_24px_48px_-14px_rgba(32,6,14,0.68)]"
+              className="relative h-full w-full rounded-[6px] border border-[var(--color-gold)]/55 shadow-[0_26px_54px_-14px_rgba(32,6,14,0.68)]"
               style={{
                 backgroundColor: weddingConfig.theme.burgundyDeep,
-                backgroundImage: `linear-gradient(155deg, rgba(62,6,21,0.55) 0%, rgba(101,13,36,0.28) 100%), url(${weddingConfig.scenes.envelope.velvetTexture})`,
+                backgroundImage: `linear-gradient(155deg, rgba(62,6,21,0.48) 0%, rgba(101,13,36,0.22) 100%), url(${weddingConfig.scenes.envelope.velvetTexture})`,
                 backgroundSize: 'cover',
               }}
             >
-              {/* Antique gold inner silk border lining */}
+              {/* Champagne silk inner envelope mouth shadow */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-2 rounded-sm border border-[var(--color-gold)]/35"
+                className="pointer-events-none absolute inset-x-3 top-2 h-8 rounded-t bg-gradient-to-b from-[#1e030a]/65 to-transparent"
               />
 
-              {/* Sliding Ivory Cotton Letterpress Wedding Card */}
+              {/* Sliding Ivory Cotton Letterpress Wedding Card (tucked invisible while sealed, glides crisp & high-contrast out of pocket!) */}
               <div
                 data-testid="invitation-letter-card"
-                className="cotton-paper-surface absolute left-[6%] right-[6%] top-[7%] bottom-[7%] flex flex-col items-center justify-center rounded-sm border border-[var(--color-gold)]/85 px-4 py-3 text-center shadow-[0_12px_30px_rgba(24,5,10,0.38)] transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-7"
+                onClick={phase === 'card-rising' ? finishOpening : undefined}
+                role={phase === 'card-rising' ? 'button' : undefined}
+                tabIndex={phase === 'card-rising' ? 0 : undefined}
+                onKeyDown={
+                  phase === 'card-rising'
+                    ? (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          finishOpening();
+                        }
+                      }
+                    : undefined
+                }
+                aria-label={
+                  phase === 'card-rising'
+                    ? lang === 'mr'
+                      ? 'निमंत्रणात प्रवेश करा'
+                      : 'Enter wedding invitation'
+                    : undefined
+                }
+                className="cotton-paper-surface absolute left-[4.5%] right-[4.5%] bottom-[10%] z-15 flex min-h-[268px] flex-col items-center justify-center rounded-[5px] border-2 border-[var(--color-gold)] px-5 py-5 text-center shadow-[0_26px_60px_rgba(28,4,10,0.48)] transition-all duration-[1150ms] ease-[cubic-bezier(0.22,1,0.36,1)] sm:min-h-[330px] sm:px-8 sm:py-6"
                 style={{
-                  zIndex: isCardRising ? 30 : 10,
+                  cursor: phase === 'card-rising' ? 'pointer' : 'default',
+                  pointerEvents: isFlapOpen ? 'auto' : 'none',
+                  opacity: isFlapOpen ? 1 : 0,
                   transform: isCardRising
-                    ? 'translateY(-44%) scale(1.04)'
+                    ? 'translateY(-56%) scale(1.04)'
                     : isFlapOpen
-                      ? 'translateY(-10%)'
-                      : 'translateY(0%)',
-                  opacity: isCardRising || isFlapOpen ? 1 : 0.96,
+                      ? 'translateY(-10%) scale(0.98)'
+                      : 'translateY(8%) scale(0.96)',
                 }}
               >
+                {/* Double gold letterpress border + Maratha corner flourishes */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-1.5 border border-[var(--color-gold)]/45"
+                  className="pointer-events-none absolute inset-2 rounded-[3px] border border-[var(--color-gold)]/55"
                 />
-                <p className="font-marathi text-[11px] font-medium tracking-wide text-[var(--color-burgundy)] sm:text-xs">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-3 rounded-[2px] border border-[var(--color-gold)]/28"
+                />
+                <svg
+                  viewBox="0 0 320 240"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 h-full w-full"
+                >
+                  <path
+                    d="M14 28V14H28M306 28V14H292M14 212V226H28M306 212V226H292"
+                    fill="none"
+                    stroke="rgba(185, 151, 91, 0.72)"
+                    strokeWidth="1.3"
+                  />
+                </svg>
+
+                <p className="relative z-10 font-marathi text-xs font-semibold tracking-wide text-[var(--color-burgundy)] sm:text-sm">
                   {weddingConfig.openingMarathiLines.invocation}
                 </p>
-                <div className="my-1.5 h-px w-16 bg-[var(--color-gold)]/60" aria-hidden="true" />
-                <div className="space-y-0.5 font-marathi-calligraphy text-[11px] leading-snug text-[var(--color-ink)] sm:text-xs">
+                <div className="relative z-10 my-2 h-px w-20 bg-[var(--color-gold)]/75" aria-hidden="true" />
+
+                <div className="relative z-10 space-y-0.5 font-marathi-calligraphy text-xs leading-relaxed text-[var(--color-ink)] sm:text-[15px]">
                   {weddingConfig.openingMarathiLines.stanza.map((line) => (
                     <p key={line}>{line}</p>
                   ))}
                 </div>
-                <p className="mt-2 font-marathi text-lg font-semibold text-[var(--color-burgundy)] sm:text-xl">
+
+                <p className="relative z-10 mt-2.5 font-marathi text-xl font-bold text-[var(--color-burgundy)] sm:mt-3 sm:text-[26px]">
                   {weddingConfig.openingMarathiLines.coupleLine}
                 </p>
-                <div className="mt-1 space-y-0.5 font-marathi text-[10.5px] text-[var(--color-ink)]/85 sm:text-xs">
+
+                <div className="relative z-10 mt-1.5 space-y-0.5 font-marathi text-xs font-medium text-[var(--color-ink)]/90 sm:text-sm">
                   {weddingConfig.openingMarathiLines.invitationLine.map((line) => (
                     <p key={line}>{line}</p>
                   ))}
                 </div>
+
+                <p className="relative z-10 mt-3 border-t border-[var(--color-gold)]/40 pt-2 font-engraved text-[9.5px] tracking-[0.22em] uppercase text-[var(--color-gold)] sm:text-[10.5px]">
+                  14 February 2027 • Rajwada Heritage Palace
+                </p>
               </div>
 
-              {/* Left & Right Folded Velvet Pocket Flaps */}
+              {/* Front Velvet Pocket Cover (clean gently scalloped top slit, NO harsh X lines) */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-md"
+                className="pointer-events-none absolute inset-0 z-20 overflow-hidden rounded-[6px]"
+                style={{
+                  clipPath: 'polygon(0% 10%, 34% 12%, 50% 21%, 66% 12%, 100% 10%, 100% 100%, 0% 100%)',
+                  backgroundImage: `linear-gradient(178deg, rgba(96,12,34,0.45) 0%, rgba(56,6,20,0.72) 60%, rgba(36,3,12,0.82) 100%), url(${weddingConfig.scenes.envelope.velvetTexture})`,
+                  backgroundSize: 'cover',
+                  boxShadow: 'inset 0 1px 0 rgba(213, 184, 131, 0.35)',
+                }}
               >
-                {/* Left fold triangle */}
-                <div
-                  className="absolute inset-0"
-                  style={{
-                    clipPath: 'polygon(0 0, 52% 54%, 0 100%)',
-                    backgroundImage: `linear-gradient(125deg, rgba(101,13,36,0.35), rgba(38,4,13,0.72)), url(${weddingConfig.scenes.envelope.velvetTexture})`,
-                    backgroundSize: 'cover',
-                  }}
-                />
-                {/* Right fold triangle */}
-                <div
-                  className="absolute inset-0"
-                  style={{
-                    clipPath: 'polygon(100% 0, 48% 54%, 100% 100%)',
-                    backgroundImage: `linear-gradient(235deg, rgba(101,13,36,0.35), rgba(38,4,13,0.72)), url(${weddingConfig.scenes.envelope.velvetTexture})`,
-                    backgroundSize: 'cover',
-                  }}
-                />
-                {/* Bottom overlapping velvet pocket triangle */}
-                <div
-                  className="absolute inset-0 drop-shadow-[0_-4px_10px_rgba(20,3,8,0.45)]"
-                  style={{
-                    clipPath: 'polygon(0 100%, 50% 44%, 100% 100%)',
-                    backgroundImage: `linear-gradient(180deg, rgba(118,17,44,0.3) 0%, rgba(56,6,20,0.68) 100%), url(${weddingConfig.scenes.envelope.velvetTexture})`,
-                    backgroundSize: 'cover',
-                  }}
-                />
-                {/* Subtle Antique Gold Hairline Seam on Bottom Pocket */}
                 <svg
-                  viewBox="0 0 400 272"
+                  viewBox="0 0 400 265"
                   preserveAspectRatio="none"
                   className="absolute inset-0 h-full w-full"
                 >
                   <path
-                    d="M2 271L200 121L398 271"
+                    d="M2 27L136 32L200 56L264 32L398 27"
                     fill="none"
-                    stroke="rgba(185, 151, 91, 0.45)"
+                    stroke="rgba(213, 184, 131, 0.44)"
+                    strokeWidth="1.2"
+                  />
+                  <rect
+                    x="14"
+                    y="46"
+                    width="372"
+                    height="205"
+                    rx="3"
+                    fill="none"
+                    stroke="rgba(185, 151, 91, 0.32)"
+                    strokeWidth="0.9"
+                  />
+                  <path
+                    d="M22 218V243H47M378 218V243H353"
+                    fill="none"
+                    stroke="rgba(213, 184, 131, 0.55)"
                     strokeWidth="1.2"
                   />
                 </svg>
               </div>
 
-              {/* Top 3D Perspective Velvet Flap */}
+              {/* Top 3D Curved Luxury Velvet Flap */}
               <div
-                className="envelope-flap-3d pointer-events-none absolute inset-x-0 top-0 h-[59%] transition-transform duration-[920ms] ease-[cubic-bezier(0.36,0.02,0.22,1)]"
+                onClick={phase === 'sealed' ? handleWaxTap : undefined}
+                className="envelope-flap-3d absolute inset-x-0 top-0 h-[62%] transition-transform duration-[920ms] ease-[cubic-bezier(0.36,0.02,0.22,1)]"
                 style={{
                   zIndex: isFlapOpen ? 5 : 25,
-                  transform: isFlapOpen ? 'rotateX(176deg)' : 'rotateX(0deg)',
+                  transform: isFlapOpen ? 'rotateX(174deg)' : 'rotateX(0deg)',
+                  cursor: phase === 'sealed' ? 'pointer' : 'default',
                 }}
               >
-                {/* Outer burgundy velvet face */}
+                {/* Outer curved burgundy velvet flap */}
                 <div
                   className="envelope-face absolute inset-0 overflow-hidden"
                   style={{
-                    clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
-                    backgroundImage: `linear-gradient(180deg, rgba(101,13,36,0.24) 0%, rgba(44,4,15,0.68) 100%), url(${weddingConfig.scenes.envelope.velvetTexture})`,
+                    clipPath: CURVED_FLAP_CLIP,
+                    backgroundImage: `linear-gradient(180deg, rgba(108,15,40,0.24) 0%, rgba(52,5,18,0.68) 100%), url(${weddingConfig.scenes.envelope.velvetTexture})`,
                     backgroundSize: 'cover',
-                    filter: 'drop-shadow(0 8px 14px rgba(18,3,7,0.45))',
+                    filter: 'drop-shadow(0 12px 18px rgba(18,3,7,0.58))',
                   }}
                 >
                   <svg
-                    viewBox="0 0 400 160"
+                    viewBox="0 0 400 165"
                     preserveAspectRatio="none"
                     className="h-full w-full"
                   >
                     <path
-                      d="M4 2L200 156L396 2"
+                      d="M4 2V55C20 88 124 148 200 160C276 148 380 88 396 55V2"
                       fill="none"
-                      stroke="rgba(213, 184, 131, 0.58)"
-                      strokeWidth="1.4"
+                      stroke="rgba(213, 184, 131, 0.62)"
+                      strokeWidth="1.5"
                     />
                   </svg>
                 </div>
@@ -262,22 +362,22 @@ export function Scene1Envelope({ onOpenComplete }: { onOpenComplete: () => void 
                 <div
                   className="envelope-face-back absolute inset-0 overflow-hidden"
                   style={{
-                    clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+                    clipPath: CURVED_FLAP_CLIP,
                     background:
-                      'linear-gradient(160deg, #E8D8B8 0%, #D5B883 48%, #B9975B 100%)',
+                      'linear-gradient(160deg, #EFE3C8 0%, #D9BC84 48%, #B9975B 100%)',
                   }}
                 >
                   <div
-                    className="h-full w-full opacity-25"
+                    className="h-full w-full opacity-22"
                     style={{
                       backgroundImage:
-                        'repeating-linear-gradient(45deg, #650D24 0px, #650D24 1px, transparent 1px, transparent 10px), repeating-linear-gradient(-45deg, #650D24 0px, #650D24 1px, transparent 1px, transparent 10px)',
+                        'repeating-linear-gradient(45deg, #650D24 0px, #650D24 1px, transparent 1px, transparent 11px), repeating-linear-gradient(-45deg, #650D24 0px, #650D24 1px, transparent 1px, transparent 11px)',
                     }}
                   />
                 </div>
               </div>
 
-              {/* Interactive Embossed Antique Gold S & A Wax Seal */}
+              {/* Sculptural Embossed Antique Gold S & A Wax Seal */}
               <button
                 type="button"
                 onClick={handleWaxTap}
@@ -288,7 +388,7 @@ export function Scene1Envelope({ onOpenComplete }: { onOpenComplete: () => void 
                     ? 'सानिका आणि अथर्व विवाह निमंत्रण उघडण्यासाठी स्पर्श करा'
                     : 'Tap the S and A wax seal to open wedding invitation'
                 }
-                className="group absolute left-1/2 top-[57%] z-40 flex h-20 w-20 cursor-pointer items-center justify-center rounded-full transition-all duration-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-gold)] sm:h-24 sm:w-24"
+                className="group absolute left-1/2 top-[60%] z-35 flex h-20 w-20 cursor-pointer items-center justify-center rounded-full transition-all duration-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-gold)] sm:h-24 sm:w-24"
                 style={{
                   transform:
                     phase === 'sealed'
@@ -298,40 +398,36 @@ export function Scene1Envelope({ onOpenComplete }: { onOpenComplete: () => void 
                   pointerEvents: phase === 'sealed' ? 'auto' : 'none',
                 }}
               >
-                {/* Warm wax seal aura */}
                 <span
                   aria-hidden="true"
-                  className="absolute -inset-2 rounded-full bg-[var(--color-gold)]/25 blur-md transition-opacity duration-500 group-hover:bg-[var(--color-gold)]/45"
+                  className="animate-samai-glow absolute -inset-3 rounded-full bg-[var(--color-gold)]/28 blur-lg transition-opacity duration-500 group-hover:bg-[var(--color-gold)]/48"
                 />
-                {/* Organic Scalloped Antique Gold Wax Disc */}
                 <svg
                   viewBox="0 0 120 120"
-                  className="relative h-full w-full drop-shadow-[0_10px_18px_rgba(22,4,9,0.72)] transition-transform duration-300 group-hover:scale-105 group-active:scale-95"
+                  className="relative h-full w-full drop-shadow-[0_12px_20px_rgba(18,2,7,0.78)] transition-transform duration-300 group-hover:scale-105 group-active:scale-95"
                   aria-hidden="true"
                 >
                   <defs>
-                    <radialGradient id="wax-gold" cx="35%" cy="30%" r="75%">
-                      <stop offset="0%" stopColor="#F0D8A3" />
-                      <stop offset="45%" stopColor="#C4A05C" />
-                      <stop offset="85%" stopColor="#8E6E34" />
-                      <stop offset="100%" stopColor="#6B4F20" />
+                    <radialGradient id="wax-gold-seal" cx="34%" cy="28%" r="76%">
+                      <stop offset="0%" stopColor="#F6E2AE" />
+                      <stop offset="42%" stopColor="#C9A55E" />
+                      <stop offset="82%" stopColor="#8F6E32" />
+                      <stop offset="100%" stopColor="#5D4217" />
                     </radialGradient>
                   </defs>
-                  {/* Organic uneven wax rim */}
                   <path
                     d="M60 6C69 6 76 11 84 10C92 10 99 18 103 26C109 32 114 40 112 50C115 59 113 69 109 77C107 87 100 97 91 102C83 109 73 114 62 113C52 116 42 112 34 106C25 103 16 95 14 85C7 77 5 67 8 57C6 47 9 37 15 29C19 20 27 13 37 11C44 7 52 6 60 6Z"
-                    fill="url(#wax-gold)"
-                    stroke="#EBD29B"
+                    fill="url(#wax-gold-seal)"
+                    stroke="#F0D8A2"
                     strokeWidth="1.2"
                   />
-                  {/* Recessed inner stamp ring */}
                   <circle
                     cx="60"
                     cy="60"
                     r="39"
                     fill="none"
-                    stroke="#634519"
-                    strokeWidth="1.6"
+                    stroke="#5C3F14"
+                    strokeWidth="1.7"
                     strokeOpacity="0.65"
                   />
                   <circle
@@ -339,12 +435,12 @@ export function Scene1Envelope({ onOpenComplete }: { onOpenComplete: () => void 
                     cy="60"
                     r="36"
                     fill="none"
-                    stroke="#F4E2B6"
+                    stroke="#F8E8C0"
                     strokeWidth="0.9"
-                    strokeOpacity="0.6"
+                    strokeOpacity="0.65"
                   />
                 </svg>
-                <span className="pointer-events-none absolute inset-0 flex items-center justify-center font-engraved text-base font-semibold tracking-wider text-[#3B2609] drop-shadow-[0_1px_0_rgba(255,244,214,0.65)] sm:text-lg">
+                <span className="pointer-events-none absolute inset-0 flex items-center justify-center font-engraved text-base font-semibold tracking-wider text-[#3B2609] drop-shadow-[0_1px_0_rgba(255,244,214,0.7)] sm:text-lg">
                   {weddingConfig.monogram.label}
                 </span>
               </button>
@@ -353,23 +449,33 @@ export function Scene1Envelope({ onOpenComplete }: { onOpenComplete: () => void 
         )}
       </div>
 
-      {/* Bottom Prompt & Accessible Skip Control */}
-      <footer className="relative z-10 flex flex-col items-center gap-4 text-center">
-        {phase === 'sealed' && (
-          <p className="inline-flex items-center gap-2 rounded-full border border-[var(--color-gold)]/55 bg-[var(--color-ivory)]/88 px-4 py-1.5 text-xs font-medium tracking-[0.14em] uppercase text-[var(--color-burgundy)] shadow-sm backdrop-blur-sm sm:text-[13px]">
-            <Sparkles className="h-3.5 w-3.5 text-[var(--color-gold)]" aria-hidden="true" />
-            <span>{t(weddingConfig.scenes.envelope.tapPrompt)}</span>
+      {/* Bottom Editorial Caption & Subtle Skip Link (zero chunky SaaS pills) */}
+      <footer
+        className="relative z-10 flex flex-col items-center gap-3 text-center transition-all duration-500"
+        style={{
+          opacity: isOpening ? 0 : 1,
+          transform: isOpening ? 'translateY(8px)' : 'translateY(0)',
+        }}
+      >
+        <div className="flex items-center gap-3">
+          <span className="h-px w-6 bg-[var(--color-gold)]/75 sm:w-10" aria-hidden="true" />
+          <p className="font-engraved text-[11px] font-medium tracking-[0.22em] uppercase text-[var(--color-burgundy)] drop-shadow-[0_1px_6px_rgba(250,245,233,0.95)] sm:text-xs">
+            {t(weddingConfig.scenes.envelope.tapPrompt)}
           </p>
-        )}
+          <span className="h-px w-6 bg-[var(--color-gold)]/75 sm:w-10" aria-hidden="true" />
+        </div>
 
         <button
           type="button"
-          onClick={onOpenComplete}
+          onClick={() => {
+            clearAllTimers();
+            onOpenComplete();
+          }}
           data-testid="skip-envelope-button"
-          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[var(--color-burgundy)]/35 bg-[var(--color-ivory)]/80 px-4 py-1.5 text-xs font-medium tracking-[0.16em] uppercase text-[var(--color-burgundy)] transition hover:border-[var(--color-burgundy)] hover:bg-[var(--color-ivory)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-gold)]"
+          className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 px-3 py-1 text-[11px] font-medium tracking-[0.2em] uppercase text-[var(--color-ink)]/75 underline decoration-[var(--color-gold)]/65 underline-offset-4 transition hover:text-[var(--color-burgundy)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-gold)]"
         >
           <span>{t(weddingConfig.scenes.envelope.skipLabel)}</span>
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <ArrowRight className="h-3 w-3" aria-hidden="true" />
         </button>
       </footer>
     </motion.section>

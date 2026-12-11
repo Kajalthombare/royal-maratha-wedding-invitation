@@ -10,11 +10,11 @@
   --color-emerald: var(--color-emerald);
   --color-ink: var(--color-ink);
 
-  --font-display: var(--font-display), "Cormorant Garamond", Georgia, serif;
-  --font-engraved: var(--font-engraved), "Cinzel", Georgia, serif;
-  --font-marathi: var(--font-marathi), "Noto Serif Devanagari", serif;
-  --font-marathi-calligraphy: var(--font-marathi-calligraphy), "Tiro Devanagari Marathi", "Noto Serif Devanagari", serif;
-  --font-sans: var(--font-sans), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-engraved: "Cinzel", Georgia, serif;
+  --font-marathi: "Noto Serif Devanagari", serif;
+  --font-marathi-calligraphy: "Tiro Devanagari Marathi", "Noto Serif Devanagari", serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
 @layer base {

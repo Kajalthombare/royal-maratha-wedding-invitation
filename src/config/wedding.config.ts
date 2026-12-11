@@ -123,6 +123,7 @@ export interface WeddingConfig {
   scenes: {
     envelope: {
       backdropImage: string;
+      backdropMobileImage: string;
       velvetTexture: string;
       awaitingText: BilingualText;
       tapPrompt: BilingualText;
@@ -287,6 +288,7 @@ export const weddingConfig: WeddingConfig = {
   scenes: {
     envelope: {
       backdropImage: '/assets/wedding/envelope-backdrop.webp',
+      backdropMobileImage: '/assets/wedding/envelope-backdrop-mobile.webp',
       velvetTexture: '/assets/wedding/velvet-texture.webp',
       awaitingText: {
         en: 'A beautiful beginning awaits...',

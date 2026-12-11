@@ -4,7 +4,7 @@ All media assets live in `public/assets/wedding/` and are wired cleanly through 
 
 ## Summary
 - **Generated Originals (`9` WebP images)**: Direct photorealistic / miniature fine-art assets created for this project.
-- **Temporary Editorial Fallbacks (`10` WebP images)**: High-resolution, color-harmonized crops derived cleanly from the verified generated originals above because the free `image-generator` capacity window hit quota exhaustion (`429 RESOURCE_EXHAUSTED`, reset ~2h43m) and paid generation credits were intentionally not spent without approval. Every fallback keeps 100% consistent couple identity and zero broken links.
+- **Temporary Editorial Fallbacks (`11` WebP images)**: High-resolution, color-harmonized crops (plus responsive mobile silk flat-lay composition) derived cleanly from the verified generated originals above because the free `image-generator` capacity window hit quota exhaustion (`429 RESOURCE_EXHAUSTED`, reset ~2h43m) and paid generation credits were intentionally not spent without approval. Every fallback keeps 100% consistent couple identity and zero broken links.
 - **Original Audio (`1` `.m4a` track)**: Synthesized 42-second seamless Raag Yaman ambient tanpura, santoor, and pad loop (100% original, royalty-free).
 
 ---
@@ -13,9 +13,10 @@ All media assets live in `public/assets/wedding/` and are wired cleanly through 
 
 | Slug | File | Dimensions | Size | Status | Scene |
 | :--- | :--- | :---: | :---: | :--- | :--- |
-| `envelope-backdrop` | `public/assets/wedding/envelope-backdrop.webp` | 1344×756 | 67.2 KB | `generated` | Scene 1 — Envelope Opening |
+| `envelope-backdrop` | `public/assets/wedding/envelope-backdrop.webp` | 1344×756 | 67.2 KB | `generated` | Scene 1 — Envelope Opening (Desktop) |
+| `envelope-backdrop-mobile` | `public/assets/wedding/envelope-backdrop-mobile.webp` | 900×1600 | 63.3 KB | `temporary-editorial-fallback` | Scene 1 — Envelope Opening (Mobile vertical flat-lay derived from `envelope-backdrop`) |
 | `velvet-texture` | `public/assets/wedding/velvet-texture.webp` | 1024×1024 | 157.7 KB | `generated` | Scene 1 — Envelope Velvet Texture |
-| `ganpati-artwork` | `public/assets/wedding/ganpati-artwork.webp` | 864×1152 | 122.6 KB | `generated` | Scene 2 — Divine Blessings |
+| `ganpati-artwork` | `public/assets/wedding/ganpati-artwork.webp` | 840×1120 | 136.6 KB | `generated` | Scene 2 — Divine Blessings (edge-trimmed to parchment) |
 | `couple-hero` | `public/assets/wedding/couple-hero.webp` | 1344×756 | 148.8 KB | `generated` | Scene 3, 5, 7 — Hero & Canonical Anchor |
 | `ceremony-mata-pujan` | `public/assets/wedding/ceremony-mata-pujan.webp` | 1152×864 | 179.8 KB | `generated` | Scene 6 — Mata Pujan |
 | `ceremony-sangeet` | `public/assets/wedding/ceremony-sangeet.webp` | 1152×864 | 223.5 KB | `generated` | Scene 6 — Sangeet |

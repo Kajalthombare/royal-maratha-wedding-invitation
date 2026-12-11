@@ -1,52 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import type { CSSProperties } from 'react';
-import {
-  Cormorant_Garamond,
-  Cinzel,
-  Noto_Serif_Devanagari,
-  Tiro_Devanagari_Marathi,
-  Plus_Jakarta_Sans,
-} from 'next/font/google';
 import { weddingConfig } from '@/config/wedding.config';
 import { LanguageProvider } from '@/lib/i18n';
 import './globals.css';
-
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
-  style: ['normal', 'italic'],
-  variable: '--font-display',
-  display: 'swap',
-});
-
-const cinzel = Cinzel({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-engraved',
-  display: 'swap',
-});
-
-const notoMarathi = Noto_Serif_Devanagari({
-  subsets: ['devanagari', 'latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-marathi',
-  display: 'swap',
-});
-
-const tiroMarathi = Tiro_Devanagari_Marathi({
-  subsets: ['devanagari', 'latin'],
-  weight: ['400'],
-  style: ['normal', 'italic'],
-  variable: '--font-marathi-calligraphy',
-  display: 'swap',
-});
-
-const jakartaSans = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
-  variable: '--font-sans',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -94,11 +50,16 @@ export default function RootLayout({
   } as CSSProperties;
 
   return (
-    <html
-      lang="en"
-      style={themeVars}
-      className={`${cormorant.variable} ${cinzel.variable} ${notoMarathi.variable} ${tiroMarathi.variable} ${jakartaSans.variable}`}
-    >
+    <html lang="en" style={themeVars}>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Noto+Serif+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Tiro+Devanagari+Marathi:ital@0;1&display=swap"
+        />
+      </head>
       <body className="bg-[var(--color-ivory)] text-[var(--color-ink)] font-sans antialiased selection:bg-[var(--color-burgundy)] selection:text-[var(--color-ivory)]">
         <LanguageProvider>{children}</LanguageProvider>
       </body>

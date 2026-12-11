@@ -116,8 +116,8 @@ export function FloatingControls({
         aria-label={t(weddingConfig.audio.title)}
       />
 
-      {/* Discreet Demo Notice Pill (top-left) */}
-      {weddingConfig.demo.isDemo && (
+      {/* Discreet Demo Notice Pill (top-left, hidden on Scene 1 envelope so initial impression stays serene) */}
+      {isEnvelopeOpen && weddingConfig.demo.isDemo && (
         <div className="fixed left-3 top-3 z-40 sm:left-6 sm:top-5">
           <button
             type="button"

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { AmbientParticles } from '@/components/AmbientParticles';
 import { FloatingControls } from '@/components/FloatingControls';
 import { Scene1Envelope } from '@/components/scenes/Scene1Envelope';
@@ -14,32 +14,45 @@ import { Scene8Venue } from '@/components/scenes/Scene8Venue';
 import { Scene9Rsvp } from '@/components/scenes/Scene9Rsvp';
 import { Scene10Closing } from '@/components/scenes/Scene10Closing';
 
+type EnvelopeStage = 'sealed' | 'revealing' | 'opened';
+
 export default function HomePage() {
-  const [isEnvelopeOpen, setIsEnvelopeOpen] = useState(false);
+  const [envelopeStage, setEnvelopeStage] = useState<EnvelopeStage>('sealed');
 
-  const handleOpenComplete = () => {
-    setIsEnvelopeOpen(true);
+  const handleRevealStart = useCallback(() => {
+    setEnvelopeStage('revealing');
     window.scrollTo({ top: 0, behavior: 'auto' });
-  };
+  }, []);
 
-  const handleReplayEnvelope = () => {
-    setIsEnvelopeOpen(false);
+  const handleOpenComplete = useCallback(() => {
+    setEnvelopeStage('opened');
     window.scrollTo({ top: 0, behavior: 'auto' });
-  };
+  }, []);
+
+  const handleReplayEnvelope = useCallback(() => {
+    setEnvelopeStage('sealed');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const showInvitationMain = envelopeStage !== 'sealed';
+  const showEnvelopeOverlay = envelopeStage !== 'opened';
 
   return (
     <div className="relative min-h-[100dvh] bg-[var(--color-ivory)] text-[var(--color-ink)]">
       <AmbientParticles active />
       <FloatingControls
-        isEnvelopeOpen={isEnvelopeOpen}
+        isEnvelopeOpen={envelopeStage === 'opened'}
         onReplayEnvelope={handleReplayEnvelope}
       />
 
-      {!isEnvelopeOpen ? (
-        <main>
-          <Scene1Envelope onOpenComplete={handleOpenComplete} />
-        </main>
-      ) : (
+      {showEnvelopeOverlay && (
+        <Scene1Envelope
+          onRevealStart={handleRevealStart}
+          onOpenComplete={handleOpenComplete}
+        />
+      )}
+
+      {showInvitationMain && (
         <main>
           <Scene2Blessings />
           <Scene3HeroCouple />
