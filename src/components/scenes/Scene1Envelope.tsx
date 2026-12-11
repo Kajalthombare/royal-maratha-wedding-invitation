@@ -6,7 +6,65 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { weddingConfig } from '@/config/wedding.config';
 import { useLanguage } from '@/lib/i18n';
 
-type EnvelopePhase = 'sealed' | 'playing' | 'transitioning';
+type EnvelopePhase = 'sealed' | 'playing' | 'holding' | 'transitioning';
+
+interface CardKeyframe {
+  t: number;
+  topPct: number;
+  scale: number;
+  rotateXDeg: number;
+  opacity: number;
+}
+
+/**
+ * Pixel-tracked motion keyframes measured frame-by-frame from
+ * public/assets/wedding/royal-envelope-opening.mp4 (720x1280, 8.04s).
+ * Coordinates are percentages of the exact 9:16 video stage container.
+ */
+const CARD_TRACK_KEYFRAMES: CardKeyframe[] = [
+  { t: 0.0, topPct: 45.5, scale: 0.955, rotateXDeg: 5, opacity: 0 },
+  { t: 2.95, topPct: 44.8, scale: 0.958, rotateXDeg: 4.5, opacity: 0 },
+  { t: 3.3, topPct: 43.8, scale: 0.962, rotateXDeg: 4.0, opacity: 0.86 },
+  { t: 3.7, topPct: 42.6, scale: 0.966, rotateXDeg: 3.4, opacity: 0.93 },
+  { t: 4.1, topPct: 40.8, scale: 0.972, rotateXDeg: 2.8, opacity: 0.95 },
+  { t: 4.5, topPct: 38.4, scale: 0.978, rotateXDeg: 2.2, opacity: 0.95 },
+  { t: 4.9, topPct: 35.4, scale: 0.985, rotateXDeg: 1.6, opacity: 0.95 },
+  { t: 5.3, topPct: 31.8, scale: 0.992, rotateXDeg: 1.0, opacity: 0.96 },
+  { t: 5.7, topPct: 28.0, scale: 0.997, rotateXDeg: 0.4, opacity: 0.96 },
+  { t: 6.1, topPct: 25.4, scale: 1.0, rotateXDeg: 0, opacity: 0.96 },
+  { t: 6.35, topPct: 24.8, scale: 1.0, rotateXDeg: 0, opacity: 0.96 },
+  { t: 8.1, topPct: 24.8, scale: 1.0, rotateXDeg: 0, opacity: 0.96 },
+];
+
+// Measured burgundy velvet front-pocket V-lip polygon (stage coordinates) while card is inside pocket (t < 6.25s)
+const VELVET_POCKET_CLIP =
+  'polygon(0% 0%, 100% 0%, 100% 42%, 69.5% 45.6%, 60% 51.8%, 50% 52.8%, 40% 51.8%, 30.5% 45.6%, 0% 42%)';
+
+const POCKET_CLEAR_TIME = 6.25;
+const FINAL_HOLD_MS = 2400;
+
+function sampleCardTrack(t: number): CardKeyframe {
+  if (t <= CARD_TRACK_KEYFRAMES[0].t) return CARD_TRACK_KEYFRAMES[0];
+  const last = CARD_TRACK_KEYFRAMES[CARD_TRACK_KEYFRAMES.length - 1];
+  if (t >= last.t) return last;
+
+  for (let i = 0; i < CARD_TRACK_KEYFRAMES.length - 1; i++) {
+    const a = CARD_TRACK_KEYFRAMES[i];
+    const b = CARD_TRACK_KEYFRAMES[i + 1];
+    if (t >= a.t && t <= b.t) {
+      const span = b.t - a.t || 1;
+      const p = (t - a.t) / span;
+      return {
+        t,
+        topPct: a.topPct + (b.topPct - a.topPct) * p,
+        scale: a.scale + (b.scale - a.scale) * p,
+        rotateXDeg: a.rotateXDeg + (b.rotateXDeg - a.rotateXDeg) * p,
+        opacity: a.opacity + (b.opacity - a.opacity) * p,
+      };
+    }
+  }
+  return last;
+}
 
 export function Scene1Envelope({
   onPlaybackStart,
@@ -23,20 +81,49 @@ export function Scene1Envelope({
   const [videoFrameReady, setVideoFrameReady] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const clipLayerRef = useRef<HTMLDivElement | null>(null);
+  const cardOverlayRef = useRef<HTMLDivElement | null>(null);
+  const rafRef = useRef<number | null>(null);
   const transitionTimerRef = useRef<number | null>(null);
+  const holdTimerRef = useRef<number | null>(null);
   const watchdogTimerRef = useRef<number | null>(null);
   const hasTriggeredRevealRef = useRef(false);
+  const hasEnteredHoldRef = useRef(false);
   const videoFrameReadyRef = useRef(false);
 
+  const stopTrackingLoop = useCallback(() => {
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+  }, []);
+
   const clearTimers = useCallback(() => {
+    stopTrackingLoop();
     if (transitionTimerRef.current !== null) {
       window.clearTimeout(transitionTimerRef.current);
       transitionTimerRef.current = null;
+    }
+    if (holdTimerRef.current !== null) {
+      window.clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
     }
     if (watchdogTimerRef.current !== null) {
       window.clearTimeout(watchdogTimerRef.current);
       watchdogTimerRef.current = null;
     }
+  }, [stopTrackingLoop]);
+
+  const applyCardOverlayAtTime = useCallback((currentTime: number) => {
+    const clipEl = clipLayerRef.current;
+    const overlayEl = cardOverlayRef.current;
+    if (!clipEl || !overlayEl) return;
+
+    const kf = sampleCardTrack(currentTime);
+    clipEl.style.clipPath = currentTime < POCKET_CLEAR_TIME ? VELVET_POCKET_CLIP : 'none';
+    overlayEl.style.top = `${kf.topPct.toFixed(3)}%`;
+    overlayEl.style.opacity = kf.opacity.toFixed(3);
+    overlayEl.style.transform = `perspective(640px) scale(${kf.scale.toFixed(4)}) rotateX(${kf.rotateXDeg.toFixed(2)}deg)`;
   }, []);
 
   useEffect(() => {
@@ -49,6 +136,28 @@ export function Scene1Envelope({
       clearTimers();
     };
   }, [clearTimers]);
+
+  // Synchronize printed Marathi card overlay frame-by-frame with video.currentTime
+  useEffect(() => {
+    if (phase === 'playing') {
+      const tick = () => {
+        const video = videoRef.current;
+        if (video) {
+          applyCardOverlayAtTime(video.currentTime);
+        }
+        rafRef.current = window.requestAnimationFrame(tick);
+      };
+      rafRef.current = window.requestAnimationFrame(tick);
+      return () => stopTrackingLoop();
+    }
+
+    if (phase === 'holding') {
+      stopTrackingLoop();
+      applyCardOverlayAtTime(8.04);
+    }
+
+    return undefined;
+  }, [applyCardOverlayAtTime, phase, stopTrackingLoop]);
 
   const triggerCrossfadeToInvitation = useCallback(
     (immediate = false) => {
@@ -79,6 +188,17 @@ export function Scene1Envelope({
     [clearTimers, onOpenComplete, onRevealStart, prefersReduced],
   );
 
+  const beginFinalCardHold = useCallback(() => {
+    if (hasEnteredHoldRef.current || hasTriggeredRevealRef.current) return;
+    hasEnteredHoldRef.current = true;
+    applyCardOverlayAtTime(8.04);
+    setPhase('holding');
+
+    holdTimerRef.current = window.setTimeout(() => {
+      triggerCrossfadeToInvitation();
+    }, FINAL_HOLD_MS);
+  }, [applyCardOverlayAtTime, triggerCrossfadeToInvitation]);
+
   const handleSealTouch = async () => {
     if (phase !== 'sealed') return;
 
@@ -97,7 +217,9 @@ export function Scene1Envelope({
     }
 
     videoFrameReadyRef.current = false;
+    hasEnteredHoldRef.current = false;
     setVideoFrameReady(false);
+    applyCardOverlayAtTime(0);
 
     // Watchdog in case autoplay or video decoding stalls on a constrained device
     watchdogTimerRef.current = window.setTimeout(() => {
@@ -135,9 +257,7 @@ export function Scene1Envelope({
       setVideoFrameReady(true);
     }
 
-    if (video.duration > 0 && video.currentTime >= video.duration - 0.65) {
-      triggerCrossfadeToInvitation();
-    }
+    applyCardOverlayAtTime(video.currentTime);
   };
 
   useEffect(() => {
@@ -152,6 +272,7 @@ export function Scene1Envelope({
 
   const isSealed = phase === 'sealed';
   const isTransitioning = phase === 'transitioning';
+  const showPrintedCardOverlay = !isSealed && videoFrameReady;
 
   return (
     <motion.section
@@ -223,7 +344,7 @@ export function Scene1Envelope({
           aria-hidden="true"
           onPlaying={handleVideoPlaying}
           onTimeUpdate={handleVideoTimeUpdate}
-          onEnded={() => triggerCrossfadeToInvitation()}
+          onEnded={beginFinalCardHold}
           onError={() => {
             if (phase === 'playing') {
               triggerCrossfadeToInvitation();
@@ -234,6 +355,87 @@ export function Scene1Envelope({
             opacity: videoFrameReady && !isSealed ? 1 : 0,
           }}
         />
+
+        {/* 2b. Motion-Tracked Printed Marathi Wedding Text Overlay aligned strictly to the video card */}
+        <div
+          ref={clipLayerRef}
+          data-testid="video-card-text-layer"
+          aria-hidden={!showPrintedCardOverlay}
+          className="pointer-events-none absolute inset-0 z-15"
+          style={{
+            visibility: showPrintedCardOverlay ? 'visible' : 'hidden',
+            clipPath: VELVET_POCKET_CLIP,
+          }}
+        >
+          <div
+            ref={cardOverlayRef}
+            data-testid="video-card-printed-text"
+            className="absolute left-[34.5%] flex h-[22.8%] w-[30%] flex-col items-center justify-center text-center mix-blend-multiply select-none"
+            style={{
+              top: '43%',
+              opacity: 0,
+              transformOrigin: 'center top',
+              willChange: 'top, transform, opacity',
+            }}
+          >
+            {/* Invocation */}
+            <p className="font-marathi text-[1.92cqw] font-semibold leading-tight tracking-wide text-[#5E0C21]">
+              {weddingConfig.openingMarathiLines.invocation}
+            </p>
+
+            {/* Delicate Gold Diamond Separator */}
+            <div aria-hidden="true" className="my-[0.65cqw] flex items-center justify-center gap-[0.9cqw]">
+              <span className="h-px w-[4.2cqw] bg-[#9E7533]/75" />
+              <span className="h-[0.6cqw] w-[0.6cqw] rotate-45 bg-[#9E7533]/85" />
+              <span className="h-px w-[4.2cqw] bg-[#9E7533]/75" />
+            </div>
+
+            {/* Saprem Nimantran */}
+            <p className="font-marathi text-[1.82cqw] font-medium leading-tight tracking-[0.08em] text-[#835B23]">
+              {weddingConfig.openingMarathiLines.subheading}
+            </p>
+
+            {/* Dominant Couple Typography */}
+            <div className="mt-[1.1cqw] flex flex-col items-center">
+              <p className="font-marathi text-[4.25cqw] font-bold leading-[1.08] tracking-wide text-[#5E0C21]">
+                {weddingConfig.couple.bride.firstName.mr}
+              </p>
+              <div className="my-[0.4cqw] flex items-center justify-center gap-[1.1cqw]">
+                <span className="h-px w-[3.6cqw] bg-[#9E7533]/80" aria-hidden="true" />
+                <span className="font-marathi-calligraphy text-[1.82cqw] font-medium text-[#855D24]">
+                  {weddingConfig.openingMarathiLines.connectorWord}
+                </span>
+                <span className="h-px w-[3.6cqw] bg-[#9E7533]/80" aria-hidden="true" />
+              </div>
+              <p className="font-marathi text-[4.25cqw] font-bold leading-[1.08] tracking-wide text-[#5E0C21]">
+                {weddingConfig.couple.groom.firstName.mr}
+              </p>
+            </div>
+
+            {/* Delicate Gold Hairline */}
+            <div aria-hidden="true" className="my-[0.9cqw] flex items-center justify-center gap-[0.9cqw]">
+              <span className="h-px w-[5.5cqw] bg-[#9E7533]/70" />
+              <span className="h-[0.5cqw] w-[0.5cqw] rounded-full bg-[#9E7533]/85" />
+              <span className="h-px w-[5.5cqw] bg-[#9E7533]/70" />
+            </div>
+
+            {/* Invitation Lines */}
+            <div className="space-y-[0.2cqw] font-marathi text-[1.8cqw] font-medium leading-[1.38] text-[#3B151E]">
+              <p>{weddingConfig.openingMarathiLines.invitationLine[0]}</p>
+              <p>{weddingConfig.openingMarathiLines.invitationLine[1]}</p>
+            </div>
+
+            {/* Date in Marathi */}
+            <p className="mt-[1cqw] font-marathi text-[1.98cqw] font-semibold leading-tight text-[#5E0C21]">
+              {weddingConfig.scenes.hero.dateLine.mr}
+            </p>
+
+            {/* English Romantic Tagline */}
+            <p className="mt-[0.55cqw] font-display text-[1.9cqw] italic leading-tight tracking-wide text-[#7A5320]">
+              {weddingConfig.scenes.hero.tagline.en}
+            </p>
+          </div>
+        </div>
 
         {/* Subtle silk feather on top/bottom edges so tall phones blend seamlessly into the full-screen silk surface */}
         <div
@@ -298,7 +500,7 @@ export function Scene1Envelope({
         </div>
       </div>
 
-      {/* 6. Small, Elegant Skip Control (ONLY control visible during envelope opening video playback) */}
+      {/* 6. Small, Elegant Skip Control (ONLY control visible during envelope opening video playback & hold) */}
       <div
         className="fixed bottom-4 left-1/2 z-40 -translate-x-1/2 transition-opacity duration-300 sm:bottom-5"
         style={{
